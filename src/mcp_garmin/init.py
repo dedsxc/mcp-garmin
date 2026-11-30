@@ -40,11 +40,11 @@ def main():
         token_path.mkdir(parents=True, exist_ok=True)
         client.garth.dump(str(token_path))
 
-        print(f"\n✅ Authentication successful!")
+        print("\n✅ Authentication successful!")
         print(f"   Display Name: {client.display_name}")
         print(f"   Full Name: {client.full_name}")
         print(f"   Tokens saved to: {token_path}")
-        print(f"\n   You can now start the MCP server with: mcp-garmin-http")
+        print("\n   You can now start the MCP server with: mcp-garmin-http")
 
     except Exception as e:
         print(f"\n❌ Authentication failed: {e}", file=sys.stderr)
