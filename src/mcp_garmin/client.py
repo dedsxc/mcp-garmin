@@ -57,7 +57,7 @@ class GarminClient:
                 # No tokens found — user must run 'mcp-garmin-init' first
                 raise GarminAuthenticationError(
                     "No existing tokens found. Run 'mcp-garmin-init' first to authenticate (supports 2FA)."
-                )
+                ) from None
             self._client = client
             return client
         except GarminAuthenticationError:
@@ -75,7 +75,7 @@ class GarminClient:
         if not token_path.exists():
             return {
                 "authenticated": False,
-                "message": "No token directory found. Set GARMIN_EMAIL and GARMIN_PASSWORD env vars.",
+                "message": "No token directory found. Run 'mcp-garmin-init' first (supports 2FA).",
             }
 
         try:
@@ -93,7 +93,7 @@ class GarminClient:
 
         return {
             "authenticated": False,
-            "message": "Invalid or expired session",
+            "message": "Invalid or expired session. Run 'mcp-garmin-init' to refresh the tokens.",
         }
 
     def login(self) -> dict[str, Any]:
@@ -1066,7 +1066,11 @@ class GarminClient:
         client = self._get_client()
         return client.get_golf_scorecard(scorecard_id)
 
-    def get_golf_shot_data(self, scorecard_id: str, hole_numbers: str = "1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18") -> dict[str, Any]:
+    def get_golf_shot_data(
+        self,
+        scorecard_id: str,
+        hole_numbers: str = "1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18",
+    ) -> dict[str, Any]:
         """Get golf shot data."""
         client = self._get_client()
         return client.get_golf_shot_data(scorecard_id, hole_numbers)

@@ -152,7 +152,7 @@ All date tools accept `cdate` in `YYYY-MM-DD` format.
 | `delete_activity(activity_id)` | Delete an activity |
 | `set_activity_name(activity_id, title)` | Rename an activity |
 | `set_activity_type(activity_id, type_id, type_key, parent_type_id)` | Change activity type |
-| `download_activity(activity_id, dl_fmt)` | Download activity file (tcx, gpx, csv, kml, fit) |
+| `download_activity(activity_id, dl_fmt)` | Save activity file (tcx, gpx, csv, kml, fit) to `$MCP_DOWNLOAD_DIR`, returns path + size |
 | `create_manual_activity(...)` | Create a manual activity |
 | `create_manual_activity_from_json(payload_json)` | Create activity from raw JSON |
 
@@ -276,10 +276,17 @@ All date tools accept `cdate` in `YYYY-MM-DD` format.
 | Command | Mode | Endpoint |
 |---------|------|----------|
 | `mcp-garmin` | stdio (default) | For Claude Desktop |
-| `mcp-garmin-sse` | SSE | `http://0.0.0.0:8000/sse` |
-| `mcp-garmin-http` | Streamable HTTP | `http://0.0.0.0:8000/mcp` |
+| `mcp-garmin-http` | Streamable HTTP (stateless) | `http://<MCP_HOST>:<MCP_PORT>/mcp` |
 
-Host and port can be configured via `MCP_HOST` and `MCP_PORT` environment variables (SSE mode).
+Health probe: `GET /healthz`.
+
+| Variable | Default | Purpose |
+|----------|---------|---------|
+| `MCP_HOST` | `127.0.0.1` (`0.0.0.0` in the image) | Bind address |
+| `MCP_PORT` | `8000` | Bind port |
+| `MCP_AUTH_TOKEN` | unset | If set, require `Authorization: Bearer <token>` |
+| `MCP_CHARACTER_LIMIT` | `25000` | Max characters per tool response |
+| `MCP_DOWNLOAD_DIR` | `~/garmin-downloads` (`/data/activities` in the image) | Where `download_activity` saves files |
 
 ## Docker
 
@@ -287,9 +294,7 @@ Host and port can be configured via `MCP_HOST` and `MCP_PORT` environment variab
 docker build -t mcp-garmin -f containers/mcp-garmin/Dockerfile .
 
 docker run -p 8000:8000 \
-  -v ~/.garminconnect:/root/.garminconnect \
-  -e GARMIN_EMAIL="your-email@example.com" \
-  -e GARMIN_PASSWORD="your-password" \
+  -v ~/.garminconnect:/home/garmin/.garminconnect \
   mcp-garmin
 ```
 
